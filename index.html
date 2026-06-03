@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Growth Intelligence OS — AI Marketing & SEO Dashboard</title>
+  <meta name="description" content="5-agent AI dashboard for competitive intelligence, SEO strategy, content optimization, AEO, and GEO. Powered by Supabase, Jina, and Vercel.">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+
+  <!-- ════════════════════════════════════════════════════════
+       TOP HEADER BAR — Dark bar matching MIACIA reference
+       ════════════════════════════════════════════════════════ -->
+  <header class="top-header">
+    <div class="header-left">
+      <div class="header-logo" aria-hidden="true">✦</div>
+      <div class="header-title">
+        <h1>Growth Intelligence</h1>
+        <p>AI Marketing &amp; Search Engine Optimization Hub</p>
+      </div>
+      <span class="version-badge">⚡ v2 Pro Tier</span>
+    </div>
+
+    <div class="header-right">
+      <span class="sync-badge" id="connectionStatus">Checking</span>
+      <span class="header-member"><strong>MEMBER</strong> local@growth.os</span>
+      <button class="btn header-btn primary" id="runPipelineBtn">✦ Run Intelligence</button>
+      <button class="btn header-btn" id="refreshDashboardBtn">⟳ Refresh</button>
+    </div>
+  </header>
+
+  <!-- ════════════════════════════════════════════════════════
+       TAB NAVIGATION — Horizontal pill tabs
+       ════════════════════════════════════════════════════════ -->
+  <nav class="tab-nav" role="tablist" aria-label="Dashboard sections">
+    <button class="tab-btn active" data-tab="factory" role="tab" aria-selected="true">
+      <span class="tab-icon">✦</span>
+      <span class="tab-label">Factory</span>
+    </button>
+    <button class="tab-btn" data-tab="library" role="tab" aria-selected="false">
+      <span class="tab-icon">☰</span>
+      <span class="tab-label">Content Library</span>
+    </button>
+    <button class="tab-btn" data-tab="intelligence" role="tab" aria-selected="false">
+      <span class="tab-icon">◎</span>
+      <span class="tab-label">Intelligence Hub</span>
+    </button>
+    <button class="tab-btn" data-tab="settings" role="tab" aria-selected="false">
+      <span class="tab-icon">⚙</span>
+      <span class="tab-label">Settings Hub</span>
+    </button>
+  </nav>
+
+  <!-- ════════════════════════════════════════════════════════
+       MAIN CONTENT — Tab panels
+       ════════════════════════════════════════════════════════ -->
+  <div class="main-content">
+
+    <!-- ──────────────────────────────────────────────────────
+         TAB 1: FACTORY — Main operations panel
+         ────────────────────────────────────────────────────── -->
+    <section class="tab-panel active" id="panel-factory" role="tabpanel">
+
+      <!-- KPI Ribbon: 3 metric cards -->
+      <div class="kpi-ribbon">
+        <div class="kpi-card">
+          <div class="kpi-label">Sources Active</div>
+          <div class="kpi-value" id="kpiSources">0</div>
+          <div class="kpi-sub">RSS feeds, URLs, sitemaps</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Feed Items Collected</div>
+          <div class="kpi-value" id="kpiFeedItems">0</div>
+          <div class="kpi-sub">Fresh market signals</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Actions Generated</div>
+          <div class="kpi-value" id="kpiActions">0</div>
+          <div class="kpi-sub">SEO & content recommendations</div>
+        </div>
+      </div>
+
+      <!-- Automated reports banner -->
+      <div class="status-banner">
+        <div class="banner-left">
+          <div class="banner-icon">🤖</div>
+          <div class="banner-text">
+            <small>5-Agent Pipeline</small>
+            <strong>Competitive Intel → SEO → Content → AEO → GEO</strong>
+          </div>
+        </div>
+        <div class="banner-right" id="pipelineBanner">
+          <small>Status</small>
+          <strong id="pipelineStatus">Idle</strong>
+        </div>
+      </div>
+
+      <!-- Factory Sources Table -->
+      <div class="panel" style="margin-bottom: 20px;">
+        <div class="panel-title green">Active Sources</div>
+        <div class="panel-subtitle">Monitored feed URLs, pages, and indexes</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Type</th>
+                <th>URL</th>
+                <th>Items Found</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="factorySourcesTable">
+              <tr><td colspan="5"><div class="empty-state">No sources configured. Go to Settings to add one.</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Split: Research Scope + Agent Monitor -->
+      <div class="split-grid">
+        <div class="panel">
+          <div class="panel-title green">Research Scope</div>
+          <div class="panel-subtitle">Select where the AI agents research</div>
+
+          <div class="radio-group">
+            <label class="radio-option selected">
+              <input type="radio" name="researchScope" value="all" checked>
+              <div>
+                <strong>● All Sources</strong>
+                <span>Scan all active RSS feeds, URLs, and sitemaps</span>
+              </div>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="researchScope" value="custom">
+              <div>
+                <strong>○ Custom Web Targets</strong>
+                <span>Specify individual URLs to process</span>
+              </div>
+            </label>
+          </div>
+
+          <div class="cta-hint">
+            Add sources in Settings, then click <strong>"Run Intelligence"</strong>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title blue">Live Agent Monitor</div>
+          <div class="panel-subtitle">5-agent sequential pipeline — each agent feeds the next</div>
+
+          <div class="agent-pipeline" id="agentPipeline">
+            <div class="agent-card" data-agent="ci">
+              <div class="agent-dot"></div>
+              <div class="agent-info">
+                <div class="agent-name">1. Competitive Intelligence</div>
+                <div class="agent-role">Crawl sources, scrape sitemaps, track content updates</div>
+              </div>
+              <div class="agent-status-text">Idle</div>
+            </div>
+            <div class="agent-card" data-agent="seo">
+              <div class="agent-dot"></div>
+              <div class="agent-info">
+                <div class="agent-name">2. SEO Strategist</div>
+                <div class="agent-role">Keyword clusters, internal links, content gap analysis</div>
+              </div>
+              <div class="agent-status-text">Idle</div>
+            </div>
+            <div class="agent-card" data-agent="content">
+              <div class="agent-dot"></div>
+              <div class="agent-info">
+                <div class="agent-name">3. Content Optimizer</div>
+                <div class="agent-role">Generate briefs, titles, meta descriptions, and outlines</div>
+              </div>
+              <div class="agent-status-text">Idle</div>
+            </div>
+            <div class="agent-card" data-agent="aeo">
+              <div class="agent-dot"></div>
+              <div class="agent-info">
+                <div class="agent-name">4. AEO Specialist</div>
+                <div class="agent-role">FAQ schema, structured data, answer engine optimization</div>
+              </div>
+              <div class="agent-status-text">Idle</div>
+            </div>
+            <div class="agent-card" data-agent="geo">
+              <div class="agent-dot"></div>
+              <div class="agent-info">
+                <div class="agent-name">5. GEO Specialist</div>
+                <div class="agent-role">AI citation tracking, generative engine visibility</div>
+              </div>
+              <div class="agent-status-text">Idle</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live log box -->
+      <div class="panel">
+        <div class="panel-title">Generation Log</div>
+        <div class="panel-subtitle">Real-time output from each agent run</div>
+        <div class="log-box" id="activityLog">Ready. Add sources in Settings Hub, then click "Run Intelligence" to start the 5-agent pipeline.</div>
+      </div>
+
+    </section>
+
+    <!-- ──────────────────────────────────────────────────────
+         TAB 2: CONTENT LIBRARY (with Sub-Tabs)
+         ────────────────────────────────────────────────────── -->
+    <section class="tab-panel" id="panel-library" role="tabpanel">
+
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:18px;">
+        <div>
+          <div class="panel-title">Content Library</div>
+          <div class="panel-subtitle">Manage actions, feed items, crawled content and query targets</div>
+        </div>
+      </div>
+
+      <!-- Sub-Tabs Navigation -->
+      <div class="sub-tab-nav" role="tablist">
+        <button class="sub-tab-btn active" data-subtab="actions">Actions</button>
+        <button class="sub-tab-btn" data-subtab="feed-items">Feed Items</button>
+        <button class="sub-tab-btn" data-subtab="crawled-pages">Crawled Pages</button>
+        <button class="sub-tab-btn" data-subtab="search-queries">Search Queries</button>
+      </div>
+
+      <!-- Sub-Tab Panel 1: Actions -->
+      <div class="sub-tab-panel active" id="subpanel-actions">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <div class="panel-title">Content Actions</div>
+              <div class="panel-subtitle">Recommended AEO, GEO and SEO actions based on competitive intelligence</div>
+            </div>
+            <span class="kpi-label" id="opportunityCount" style="font-weight:700;">0 actions</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Priority</th>
+                  <th>Action Type</th>
+                  <th>Target URL / Topic</th>
+                  <th>Reason</th>
+                  <th>Status</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody id="actionsTable">
+                <tr><td colspan="6"><div class="empty-state">No actions generated yet. Run the pipeline.</div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-Tab Panel 2: Feed Items -->
+      <div class="sub-tab-panel" id="subpanel-feed-items">
+        <div class="panel">
+          <div class="panel-title">Feed Items</div>
+          <div class="panel-subtitle">Captured headlines and topics from active feeds with query ideas</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Collected</th>
+                  <th>Title</th>
+                  <th>Source</th>
+                  <th>Query Ideas / Keywords</th>
+                </tr>
+              </thead>
+              <tbody id="feedItemsTable">
+                <tr><td colspan="4"><div class="empty-state">No feed items collected yet.</div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-Tab Panel 3: Crawled Pages -->
+      <div class="sub-tab-panel" id="subpanel-crawled-pages">
+        <div class="panel">
+          <div class="panel-title">Crawled Pages</div>
+          <div class="panel-subtitle">Full body scraped content scoring metrics</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Title / URL</th>
+                  <th>Word Count</th>
+                  <th>SEO Score</th>
+                  <th>Content Score</th>
+                  <th>Crawled At</th>
+                </tr>
+              </thead>
+              <tbody id="crawledPagesTable">
+                <tr><td colspan="5"><div class="empty-state">No crawled pages yet.</div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-Tab Panel 4: Search Queries -->
+      <div class="sub-tab-panel" id="subpanel-search-queries">
+        <div class="panel">
+          <div class="panel-title">Search Queries</div>
+          <div class="panel-subtitle">AI-extracted user intents and targets for optimization</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Query Text</th>
+                  <th>Type</th>
+                  <th>Intent</th>
+                  <th>Priority</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="searchQueriesTable">
+                <tr><td colspan="5"><div class="empty-state">No search queries analyzed yet.</div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ──────────────────────────────────────────────────────
+         TAB 3: INTELLIGENCE HUB
+         ────────────────────────────────────────────────────── -->
+    <section class="tab-panel" id="panel-intelligence" role="tabpanel">
+
+      <div style="margin-bottom:18px;">
+        <div class="panel-title">Intelligence Metrics</div>
+        <div class="panel-subtitle">Performance overview of all 5 agents across pipeline runs</div>
+      </div>
+
+      <!-- KPI ribbon with live SEO metrics -->
+      <div class="kpi-ribbon six-col">
+        <div class="kpi-card">
+          <div class="kpi-label">Sources</div>
+          <div class="kpi-value" id="intelSources">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Headlines</div>
+          <div class="kpi-value" id="intelFeeds">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Pages Crawled</div>
+          <div class="kpi-value" id="intelPages">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Actions Open</div>
+          <div class="kpi-value" id="intelActions">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Avg SEO Score</div>
+          <div class="kpi-value" id="intelSeoScore">—</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Avg Content Score</div>
+          <div class="kpi-value" id="intelContentScore">—</div>
+        </div>
+      </div>
+
+      <!-- 30d SEO Snapshot metrics -->
+      <div class="kpi-ribbon four-col" style="margin-bottom: 24px;">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Clicks (30d)</div>
+          <div class="kpi-value" id="intelClicks">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Impressions (30d)</div>
+          <div class="kpi-value" id="intelImpressions">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Avg CTR (30d)</div>
+          <div class="kpi-value" id="intelCtr">0%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Avg Search Position</div>
+          <div class="kpi-value" id="intelPosition">0.0</div>
+        </div>
+      </div>
+
+      <!-- Split Layout: Keyword Clusters & Pipeline history -->
+      <div class="split-grid" style="margin-top: 20px;">
+        <!-- Left: Keyword Clusters -->
+        <div class="panel">
+          <div class="panel-title green">Keyword Clusters</div>
+          <div class="panel-subtitle">Target keyword clusters for search visibility planning</div>
+          <div class="keyword-clusters-list" id="keywordClustersList">
+            <div class="empty-state">No keyword clusters added yet.</div>
+          </div>
+        </div>
+
+        <!-- Right: Content Briefs -->
+        <div class="panel">
+          <div class="panel-title blue">Content Briefs</div>
+          <div class="panel-subtitle">SEO & content outlines generated from your target keywords</div>
+          <div class="briefs-list" id="contentBriefsList">
+            <div class="empty-state">No content briefs generated yet.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Jina Semantic Search panel -->
+      <div class="panel" style="margin-top: 20px;">
+        <div class="panel-title green">Jina AI Semantic Search</div>
+        <div class="panel-subtitle">Search your embedded content chunks using Jina AI vector similarity</div>
+        <div style="display:flex;gap:10px;margin-top:8px;">
+          <input id="semanticQuery" type="text" placeholder="e.g. generative engine optimization strategies" style="flex:1;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:0.88rem;">
+          <button class="btn primary" id="semanticSearchBtn">Search</button>
+        </div>
+        <div id="semanticResults" style="margin-top:14px;"></div>
+      </div>
+
+      <!-- Pipeline history runs -->
+      <div class="panel" style="margin-top: 20px;">
+        <div class="panel-title">Pipeline Execution History</div>
+        <div class="panel-subtitle">Chronological log of all pipeline executions</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Run Date</th>
+                <th>Status</th>
+                <th>Trigger</th>
+                <th>Sources</th>
+                <th>Feeds</th>
+                <th>Pages</th>
+                <th>Actions</th>
+                <th>Queries</th>
+                <th>Duration (ms)</th>
+              </tr>
+            </thead>
+            <tbody id="pipelineRunsTable">
+              <tr><td colspan="9"><div class="empty-state">No pipeline execution history found.</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ──────────────────────────────────────────────────────
+         TAB 4: SETTINGS HUB
+         ────────────────────────────────────────────────────── -->
+    <section class="tab-panel" id="panel-settings" role="tabpanel">
+
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:18px;">
+        <div>
+          <div class="panel-title">Command Center</div>
+          <div class="panel-subtitle">Configure AI strategy, data sources, and system connections</div>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <!-- Source form -->
+        <div class="panel">
+          <div class="panel-title green">Add Source</div>
+          <div class="panel-subtitle">RSS feeds, URLs, and sitemaps to monitor</div>
+
+          <form id="sourceForm" class="stacked-form">
+            <label>
+              <span class="form-label">Source Type</span>
+              <select id="sourceType" required>
+                <option value="rss">RSS Feed</option>
+                <option value="url">Single URL</option>
+                <option value="sitemap">Sitemap</option>
+              </select>
+            </label>
+            <label>
+              <span class="form-label">Name</span>
+              <input id="sourceName" type="text" placeholder="e.g. Search Engine Land" required>
+            </label>
+            <label>
+              <span class="form-label">URL</span>
+              <input id="sourceUrl" type="url" placeholder="https://example.com/feed.xml" required>
+            </label>
+            <label>
+              <span class="form-label">Tags</span>
+              <input id="sourceTags" type="text" placeholder="ai, competitor, news">
+            </label>
+            <button class="btn primary" type="submit">Save Source</button>
+          </form>
+        </div>
+
+        <!-- Keyword Cluster Form -->
+        <div class="panel">
+          <div class="panel-title blue">Add Keyword Cluster</div>
+          <div class="panel-subtitle">Define target SEO clusters for optimization planning</div>
+
+          <form id="clusterForm" class="stacked-form">
+            <label>
+              <span class="form-label">Cluster Name</span>
+              <input id="clusterName" type="text" placeholder="e.g. Generative Search Optimization" required>
+            </label>
+            <label>
+              <span class="form-label">Primary Keyword</span>
+              <input id="clusterPrimaryKeyword" type="text" placeholder="e.g. generative engine optimization" required>
+            </label>
+            <label>
+              <span class="form-label">Secondary Keywords (comma separated)</span>
+              <input id="clusterSecondaryKeywords" type="text" placeholder="e.g. GEO, AI SEO, search answers">
+            </label>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+              <label>
+                <span class="form-label">Intent</span>
+                <select id="clusterIntent">
+                  <option value="informational">Informational</option>
+                  <option value="commercial">Commercial</option>
+                  <option value="transactional">Transactional</option>
+                  <option value="navigational">Navigational</option>
+                </select>
+              </label>
+              <label>
+                <span class="form-label">Priority</span>
+                <select id="clusterPriority">
+                  <option value="high">High</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="low">Low</option>
+                </select>
+              </label>
+            </div>
+            <label>
+              <span class="form-label">Notes</span>
+              <input id="clusterNotes" type="text" placeholder="Strategy notes for this topic">
+            </label>
+            <button class="btn primary" type="submit">Save Cluster</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="form-grid" style="margin-top: 16px;">
+        <!-- Workspace Settings Form -->
+        <div class="panel">
+          <div class="panel-title green">Workspace Settings</div>
+          <div class="panel-subtitle">Define target markets, brand entities and SEO context</div>
+
+          <form id="settingsForm" class="stacked-form">
+            <label>
+              <span class="form-label">Workspace Name</span>
+              <input id="workspaceName" type="text" required>
+            </label>
+            <label>
+              <span class="form-label">Business Name</span>
+              <input id="businessName" type="text" required>
+            </label>
+            <label>
+              <span class="form-label">Business Website URL</span>
+              <input id="businessUrl" type="url" placeholder="https://mybusiness.com">
+            </label>
+            <label>
+              <span class="form-label">Business Growth Goal</span>
+              <textarea id="businessGoal" rows="3" required></textarea>
+            </label>
+            <label>
+              <span class="form-label">Target Markets (comma separated)</span>
+              <input id="targetMarkets" type="text" placeholder="United States, India, Europe">
+            </label>
+            <label>
+              <span class="form-label">Brand Entities / Products (comma separated)</span>
+              <input id="brandEntities" type="text" placeholder="MyProduct, ProductOS">
+            </label>
+            <label>
+              <span class="form-label">Competitor Domains (comma separated)</span>
+              <input id="competitorDomains" type="text" placeholder="competitor1.com, competitor2.com">
+            </label>
+            <button class="btn primary" type="submit">Save Settings</button>
+          </form>
+        </div>
+
+        <!-- Asset upload and list -->
+        <div class="panel">
+          <div class="panel-title blue">Upload Asset</div>
+          <div class="panel-subtitle">Images and documents stored in Supabase Storage</div>
+
+          <form id="assetForm" class="stacked-form">
+            <label>
+              <span class="form-label">Asset File</span>
+              <input id="assetFile" type="file" accept="image/*,video/*,.pdf">
+            </label>
+            <label>
+              <span class="form-label">Purpose</span>
+              <input id="assetPurpose" type="text" placeholder="Blog hero, competitor screenshot, report">
+            </label>
+            <button class="btn primary" type="submit">Upload to Supabase Storage</button>
+          </form>
+          <div class="asset-preview" id="assetPreview">No uploaded assets yet.</div>
+        </div>
+      </div>
+
+      <!-- Settings Sources Table -->
+      <div class="panel" style="margin-top: 16px;">
+        <div class="panel-title">Manage Sources</div>
+        <div class="panel-subtitle">Manage and delete all connected feed and URL sources</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Type</th>
+                <th>URL</th>
+                <th>Tags</th>
+                <th>Active</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="settingsSourcesTable">
+              <tr><td colspan="6"><div class="empty-state">No sources loaded.</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Setup checklist -->
+      <div class="panel" style="margin-top: 16px;">
+        <div class="panel-title">Local Setup Checklist</div>
+        <div class="panel-subtitle">Complete these steps to connect all services</div>
+        <ul class="checklist">
+          <li>Run <code>schema.sql</code> in Supabase SQL Editor to create all tables.</li>
+          <li>Fill <code>.env</code> with <code>SUPABASE_URL</code>, <code>SUPABASE_SERVICE_ROLE_KEY</code>, <code>JINA_API_KEY</code>, and <code>GEMINI_API_KEY</code>.</li>
+          <li>Create a Supabase Storage bucket named <code>assets</code> and set it to public.</li>
+          <li>Enable the <code>vector</code> extension in Supabase (Database → Extensions).</li>
+          <li>Start local Python API with <code>python server.py</code> (serves on port 8787).</li>
+          <li>Open <code>http://localhost:8787</code> to access the dashboard.</li>
+          <li>Deploy to Vercel — add the same env variables in Project Settings.</li>
+        </ul>
+      </div>
+
+    </section>
+
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

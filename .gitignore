@@ -1,0 +1,11 @@
+.env
+__pycache__/
+.local-data.json
+server.err.log
+server.out.log
+server.pid
+*.pyc
+node_modules/
+.vercel/
+.DS_Store
+Thumbs.db
